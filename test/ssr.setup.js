@@ -4,10 +4,14 @@
  */
 import { resolve } from 'node:path'
 import { createServer } from 'vite'
+import askForPromise from 'ask-for-promise'
 import solid from 'vite-plugin-solid'
 
-export default async function setup ( project ) {
-  const server = await createServer ({
+export default function setup ( project ) {
+  const task = askForPromise ()
+  const entry = resolve ( import.meta.dirname, 'ssr.entry.jsx' )
+
+  createServer ({
     configFile: false,
     logLevel: 'error',
     appType: 'custom',
@@ -15,10 +19,14 @@ export default async function setup ( project ) {
     optimizeDeps: { noDiscovery: true },
     plugins: [ solid ({ ssr: true }) ]
   })
-  try {
-    const { serverHTML } = await server.ssrLoadModule ( resolve ( import.meta.dirname, 'ssr.entry.jsx' ) )
-    project.provide ( 'serverHTML', serverHTML () )
-  } finally {
-    await server.close ()
-  }
+  .then ( server => askForPromise.sequence ([
+              () => server.ssrLoadModule ( entry ),
+              ({ serverHTML }) => project.provide ( 'serverHTML', serverHTML () )
+          ])
+          .promise
+          .finally ( () => server.close () )
+      )
+  .then ( () => task.done (), task.cancel )
+
+  return task.promise
 }

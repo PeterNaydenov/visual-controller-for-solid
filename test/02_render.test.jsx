@@ -1,10 +1,15 @@
 import { describe, it, expect, beforeEach, inject, vi } from 'vitest'
 import { onCleanup, sharedConfig } from 'solid-js'
+import askForPromise from 'ask-for-promise'
 import VisualController from '../src/main.js'
 import { Test } from './components.jsx'
 
 // Lets pending updates reach the DOM.
-const settle = () => new Promise ( resolve => setTimeout ( resolve, 10 ) )
+const settle = () => {
+    const task = askForPromise ()
+    setTimeout ( () => task.done (), 10 )
+    return task.promise
+}
 const $ = selector => document.querySelector ( selector )
 
 function region ( html, content = '', alias = 'app' ) {
@@ -29,38 +34,45 @@ describe ( 'Rendering and hydration', () => {
         expect ( VisualController ( {} ).list () ).toEqual ( [] )
     })
 
-    it ( 'renders data, reacts to updates and events, cleans up on destroy', async () => {
+    it ( 'renders data, reacts to updates and events, cleans up on destroy', () => {
         const cleanup = vi.fn ()
         const App = props => { onCleanup ( cleanup ); return Test ( props ) }
         const html = new VisualController ( {} )
         region ( html )
 
-        const app = await html.publish ( 'app', App, { greeting: 'Hi' })
-        expect ( $('#ins').textContent ).toBe ( 'Hi' )
-
-        app.setupText ( 'Changed' )
-        app.increment ()
-        await settle ()
-        expect ( $('#ins').textContent ).toBe ( 'Changed' )
-        expect ( $('#count').textContent ).toBe ( 'Count: 1' )
-        expect ( app.getCount () ).toBe ( 1 )
-
-        $('#incBtn').click ()
-        await settle ()
-        expect ( $('#count').textContent ).toBe ( 'Count: 2' )
-
-        html.destroy ( 'app' )
-        expect ( cleanup ).toHaveBeenCalledTimes ( 1 )
-        expect ( $('#main').innerHTML ).toBe ( '' )
+        return askForPromise.sequence ([
+            () => html.publish ( 'app', App, { greeting: 'Hi' }),
+            app => {
+                expect ( $('#ins').textContent ).toBe ( 'Hi' )
+                app.setupText ( 'Changed' )
+                app.increment ()
+                return settle ()
+            },
+            app => {
+                expect ( $('#ins').textContent ).toBe ( 'Changed' )
+                expect ( $('#count').textContent ).toBe ( 'Count: 1' )
+                expect ( app.getCount () ).toBe ( 1 )
+                $('#incBtn').click ()
+                return settle ()
+            },
+            () => {
+                expect ( $('#count').textContent ).toBe ( 'Count: 2' )
+                html.destroy ( 'app' )
+                expect ( cleanup ).toHaveBeenCalledTimes ( 1 )
+                expect ( $('#main').innerHTML ).toBe ( '' )
+            }
+        ]).promise
     })
 
-    it ( 'passes shared dependencies to the component', async () => {
+    it ( 'passes shared dependencies to the component', () => {
         const dependencies = { api: 'shared' }
         const html = new VisualController ( dependencies )
         const received = vi.fn ()
         region ( html )
-        await html.publish ( 'app', props => { received ( props.dependencies ); return null })
-        expect ( received ).toHaveBeenCalledWith ( dependencies )
+        return askForPromise.sequence ([
+            () => html.publish ( 'app', props => { received ( props.dependencies ); return null }),
+            () => expect ( received ).toHaveBeenCalledWith ( dependencies )
+        ]).promise
     })
 
     describe ( 'hydration of server-rendered content', () => {
@@ -79,7 +91,7 @@ describe ( 'Rendering and hydration', () => {
             , [ 'directly between the markers', server ]
             , [ 'directly between the markers, with whitespace', `\n  ${ server }\n` ]
             , [ 'inside a container element, with whitespace', `\n  <section>${ server }</section>\n` ]
-        ]) ( 'hydrates in place: %s', async ( _, content ) => {
+        ]) ( 'hydrates in place: %s', ( _, content ) => {
             const html = new VisualController ( {} )
             region ( html, content )
             const serverNode = $('#ins')
@@ -87,57 +99,77 @@ describe ( 'Rendering and hydration', () => {
             const end = $('#main').lastChild
             expect ( serverNode.textContent ).toBe ( 'From server' )
 
-            const app = await html.publish ( 'app', Test, { greeting: 'From server' })
-            expect ( $('#ins') ).toBe ( serverNode )
-            expect ( document.querySelectorAll ( '#ins' ) ).toHaveLength ( 1 )
+            return askForPromise.sequence ([
+                () => html.publish ( 'app', Test, { greeting: 'From server' }),
+                app => {
+                    expect ( $('#ins') ).toBe ( serverNode )
+                    expect ( document.querySelectorAll ( '#ins' ) ).toHaveLength ( 1 )
+                    app.setupText ( 'Changed' )
+                    $('#incBtn').click ()
+                    return settle ()
+                },
+                () => {
+                    expect ( $('#ins') ).toBe ( serverNode )
+                    expect ( serverNode.textContent ).toBe ( 'Changed' )
+                    expect ( $('#count').textContent ).toBe ( 'Count: 1' )
 
-            app.setupText ( 'Changed' )
-            $('#incBtn').click ()
-            await settle ()
-            expect ( $('#ins') ).toBe ( serverNode )
-            expect ( serverNode.textContent ).toBe ( 'Changed' )
-            expect ( $('#count').textContent ).toBe ( 'Count: 1' )
-
-            expect ( html.destroy ( 'app' ) ).toBe ( true )
-            expect ( $('#main').children ).toHaveLength ( 0 )
-            expect ( html.isEmpty ( 'app' ) ).toBe ( true )
-            expect ( $('#main').firstChild ).toBe ( start )
-            expect ( $('#main').lastChild ).toBe ( end )
-
-            await html.publish ( 'app', Test, { greeting: 'Again' })
-            expect ( $('#ins').textContent ).toBe ( 'Again' )
+                    expect ( html.destroy ( 'app' ) ).toBe ( true )
+                    expect ( $('#main').children ).toHaveLength ( 0 )
+                    expect ( html.isEmpty ( 'app' ) ).toBe ( true )
+                    expect ( $('#main').firstChild ).toBe ( start )
+                    expect ( $('#main').lastChild ).toBe ( end )
+                    return html.publish ( 'app', Test, { greeting: 'Again' })
+                },
+                () => expect ( $('#ins').textContent ).toBe ( 'Again' )
+            ]).promise
         })
 
-        it ( 'hydrates two regions of the same page', async () => {
+        it ( 'hydrates two regions of the same page', () => {
             const html = new VisualController ( {} )
             region ( html, server, 'one' )
             region ( html, server, 'two' )
             const nodes = [ ...document.querySelectorAll ( '#ins' ) ]
-            const [ one, two ] = await Promise.all ( [
-                  html.publish ( 'one', Test, { greeting: 'From server' })
-                , html.publish ( 'two', Test, { greeting: 'From server' })
-            ])
-            one.setupText ( 'First' )
-            two.setupText ( 'Second' )
-            await settle ()
-            const current = [ ...document.querySelectorAll ( '#ins' ) ]
-            expect ( current ).toHaveLength ( 2 )
-            current.forEach ( ( node, i ) => expect ( node ).toBe ( nodes[i] ) )
-            expect ( nodes.map ( n => n.textContent ) ).toEqual ( [ 'First', 'Second' ] )
+            const publishBoth = () => askForPromise.all ([
+                () => html.publish ( 'one', Test, { greeting: 'From server' }),
+                () => html.publish ( 'two', Test, { greeting: 'From server' })
+            ]).promise
+
+            return askForPromise.sequence ([
+                publishBoth,
+                ([ one, two ]) => {
+                    one.setupText ( 'First' )
+                    two.setupText ( 'Second' )
+                    return settle ()
+                },
+                () => {
+                    const current = [ ...document.querySelectorAll ( '#ins' ) ]
+                    expect ( current ).toHaveLength ( 2 )
+                    current.forEach ( ( node, i ) => expect ( node ).toBe ( nodes[i] ) )
+                    expect ( nodes.map ( n => n.textContent ) ).toEqual ( [ 'First', 'Second' ] )
+                }
+            ]).promise
         })
 
-        it ( 'shows a region that is published after hydration of the page has ended', async () => {
+        it ( 'shows a region that is published after hydration of the page has ended', () => {
             const html = new VisualController ( {} )
             region ( html, server, 'one' )
             region ( html, server, 'two' )
-            await html.publish ( 'one', Test, { greeting: 'From server' })
-            document.querySelector ( '#incBtn' ).click ()
-            await settle ()
-            const two = await html.publish ( 'two', Test, { greeting: 'From server' })
-            two.setupText ( 'Second' )
-            await settle ()
-            const texts = [ ...document.querySelectorAll ( '#ins' ) ].map ( n => n.textContent )
-            expect ( texts ).toEqual ( [ 'From server', 'Second' ] )
+            return askForPromise.sequence ([
+                () => html.publish ( 'one', Test, { greeting: 'From server' }),
+                () => {
+                    $('#incBtn').click ()
+                    return settle ()
+                },
+                () => html.publish ( 'two', Test, { greeting: 'From server' }),
+                ( one, _, two ) => {
+                    two.setupText ( 'Second' )
+                    return settle ()
+                },
+                () => {
+                    const texts = [ ...document.querySelectorAll ( '#ins' ) ].map ( n => n.textContent )
+                    expect ( texts ).toEqual ( [ 'From server', 'Second' ] )
+                }
+            ]).promise
         })
     })
 })
