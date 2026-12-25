@@ -1,5 +1,5 @@
 import { defineConfig } from 'vite'
-import solid from 'vite-plugin-solid'
+import solid from '@solidjs/vite-plugin'
 import { resolve } from 'path'
 
 export default defineConfig({
@@ -26,11 +26,11 @@ export default defineConfig({
       }
     },
     rollupOptions: {
-      external: ['solid-js', 'solid-js/web', 'ask-for-promise'],
+      external: ['solid-js', '@solidjs/web', 'ask-for-promise'],
       output: {
         globals: {
           'solid-js': 'solidJs',
-          'solid-js/web': 'solidJsWeb',
+          '@solidjs/web': 'solidJsWeb',
           'ask-for-promise': 'askForPromise'
         },
         exports: 'named'

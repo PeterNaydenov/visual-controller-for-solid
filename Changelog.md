@@ -2,6 +2,15 @@
 
 
 
+## 3.0.0 (unreleased)
+- [x] **Breaking change.** Requires Solid 2. The controller API is unchanged. Apps on Solid 1 should stay on version 2.x, maintained in the `2.x` branch.
+- [x] **Breaking change.** `solid-js` and `@solidjs/web` are peer dependencies (`^2.0.0`), so the package never installs a second copy of Solid.
+- [x] Note: Solid 2 applies signal updates slightly later than Solid 1. A value read right after a change can still be the old one.
+- [x] New tests for rendered output, signal updates and hydration of server-rendered HTML.
+- [x] Dependency update. Ask-for-promise v3.2.2;
+
+
+
 ## 2.0.2 (2026-10-28)
 - [x] **Fix: TypeScript consumers could not resolve the package types at all.** `package.json#exports` had no `types` condition, so TypeScript ignored the top-level `"types"` field and every consumer using `moduleResolution: node16`, `nodenext` or `bundler` got `TS2307: Cannot find module '@peter.naydenov/visual-controller-for-solid'`. The `exports` map now points each condition at its own declaration file — `dist/index.d.ts` for `import`, `dist/index.d.cts` for `require`.
 - [x] **Fix: `new VisualController()` did not type-check** (`TS7009: 'new' expression, whose target lacks a construct signature`). TypeScript's declaration emit for a JSDoc function is always `declare function X(...)` — a call signature with no construct signature — and a JSDoc type literal cannot express `new (...)` either, so the documented usage failed for every TypeScript consumer. A new type-only entry (`src/index.ts` → `dist/index.d.ts`) declares the default export with both a call signature and a construct signature. Both forms work at runtime — `VisualController` returns the instance object, and a constructor returning an object hands that object back.

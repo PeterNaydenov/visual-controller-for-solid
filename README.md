@@ -11,6 +11,13 @@ Run multiple Solid applications on the same page from a single controller. Each 
 npm i @peter.naydenov/visual-controller-for-solid
 ```
 
+| Your app uses | Install | Git branch |
+| --- | --- | --- |
+| Solid 2 | `@peter.naydenov/visual-controller-for-solid` (3.x) | `main` |
+| Solid 1 | `@peter.naydenov/visual-controller-for-solid@2` (2.x) | `2.x` |
+
+The API is the same in both versions. Version 3.x needs `solid-js` and `@solidjs/web` in your app.
+
 ## Quick start
 
 ```js
@@ -43,7 +50,7 @@ html.publish('sidebar', SidebarApp, { title: 'Items' })
 
 The callback return value becomes the region alias. Multiple regions can share one parent. Publishing an alias that already has an app destroys the old app and mounts the new one in the same region.
 
-> **v3 — region-based API.** The previous container-id-based API is no longer used.
+> **Region-based API (since 2.0).** The previous container-id-based API is no longer used.
 
 ## Component integration
 
@@ -91,6 +98,8 @@ if (app) {
 }
 ```
 
+> **Solid 2 applies signal updates slightly later than Solid 1.** If you call `app.increment()` and then `app.getCount()` right away, you still get the old value until Solid applies the update.
+
 ## API
 
 ```js
@@ -123,6 +132,8 @@ Mounts a Solid component into a registered region. `data` is passed to the compo
 await html.publish('header', HeaderApp)
 await html.publish('header', HeaderApp, { greeting: 'Hi!' })
 ```
+
+If the region already contains server-rendered content, `publish` hydrates it. Keep the server-rendered component inside a container element between the markers.
 
 ### `html.destroy(target?)`
 

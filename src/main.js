@@ -2,7 +2,7 @@
 /**
  *  Visual Controller for Solid — v3.0.0
  *  A thin lifecycle bridge between the inlined dim subset (see `./dim.js`)
- *  and Solid 1.x. Define regions with invisible markers via `set`, then
+ *  and Solid 2.x. Define regions with invisible markers via `set`, then
  *  mount Solid apps into those regions via `publish`. `destroy` empties
  *  a region without removing the markers, so the same alias can host a
  *  different app later.
@@ -10,7 +10,7 @@
  *  @packageDocumentation
  */
 
-import { render, hydrate } from 'solid-js/web'
+import { render, hydrate } from '@solidjs/web'
 import askForPromise from 'ask-for-promise'
 import dim from './dim.js'
 
