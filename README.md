@@ -16,7 +16,7 @@ npm i @peter.naydenov/visual-controller-for-solid
 | Solid 2 | `@peter.naydenov/visual-controller-for-solid` (3.x) | `main` |
 | Solid 1 | `@peter.naydenov/visual-controller-for-solid@2` (2.x) | `2.x` |
 
-The API is the same in both versions. Version 3.x needs `solid-js` and `@solidjs/web` in your app.
+The API is the same in both versions. Version 3.x needs `solid-js` and `@solidjs/web` in your app. Moving from 2.x? See the [Migration guide](./Migration.guide.md).
 
 ## Quick start
 
@@ -222,6 +222,7 @@ Two details are worth knowing if you touch this pipeline:
 ## Links
 
 - [History of changes](https://github.com/PeterNaydenov/visual-controller-for-solid/blob/master/Changelog.md)
+- [Migration guide](./Migration.guide.md) — 2.x → 3.x
 - [License](https://github.com/PeterNaydenov/visual-controller-for-solid/blob/master/LICENSE)
 
 ## Credits
