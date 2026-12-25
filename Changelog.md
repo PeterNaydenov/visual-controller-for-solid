@@ -6,6 +6,7 @@
 - [x] **Breaking change.** Requires Solid 2. The controller API is unchanged. Apps on Solid 1 should stay on version 2.x, maintained in the `2.x` branch.
 - [x] **Breaking change.** `solid-js` and `@solidjs/web` are peer dependencies (`^2.0.0`), so the package never installs a second copy of Solid.
 - [x] Note: Solid 2 applies signal updates slightly later than Solid 1. A value read right after a change can still be the old one.
+- [x] **Fix: hydration of a server-rendered component placed directly between the markers.** The component's root element was treated as its container, so the content was visible but did not react to updates. A container element is no longer needed.
 - [x] New tests for rendered output, signal updates and hydration of server-rendered HTML.
 - [x] Dependency update. Ask-for-promise v3.2.2;
 

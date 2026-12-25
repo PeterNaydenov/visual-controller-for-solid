@@ -133,7 +133,7 @@ await html.publish('header', HeaderApp)
 await html.publish('header', HeaderApp, { greeting: 'Hi!' })
 ```
 
-If the region already contains server-rendered content, `publish` hydrates it. Keep the server-rendered component inside a container element between the markers.
+If the region already contains server-rendered content, `publish` hydrates it. To hydrate several regions, publish them together, without waiting for each one. Solid 2 ends hydration for the whole page soon after the first one, and a region published later is rendered again instead of reusing the server's elements.
 
 ### `html.destroy(target?)`
 
