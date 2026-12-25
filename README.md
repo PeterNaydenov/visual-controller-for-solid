@@ -8,8 +8,10 @@ Run multiple Solid applications on the same page from a single controller. Each 
 ## Install
 
 ```bash
-npm i @peter.naydenov/visual-controller-for-solid
+npm i @peter.naydenov/visual-controller-for-solid@2
 ```
+
+Version 2.x is for **Solid 1**. For Solid 2, use version 3.x. The API is the same in both.
 
 ## Quick start
 
