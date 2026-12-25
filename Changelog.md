@@ -2,6 +2,12 @@
 
 
 
+## 2.0.4 (2026-12-25)
+- [x] **Fix: version 2.0.3 could not be used with Solid 1.** The package was published with a wrong build that imports `@solidjs/web`. The source code is the same as in 2.0.3;
+- [x] Tests and build run automatically before every publish;
+
+
+
 ## 2.0.3 (2026-12-25)
 - [x] **Fix: hydration of a server-rendered component placed directly between the markers.** The component's root element was treated as its container, so a second copy was rendered inside it. A container element is no longer needed;
 - [x] New tests for rendered output, signal updates and hydration of server-rendered HTML;

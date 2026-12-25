@@ -1,7 +1,7 @@
 {
   "name": "@peter.naydenov/visual-controller-for-solid",
   "description": "Tool for building micro-frontends(MFE) based on Solid components - Start multiple Solid applications on the same HTML page and control them",
-  "version": "2.0.3",
+  "version": "2.0.4",
   "license": "MIT",
   "author": "Peter Naydenov",
   "type": "module",
@@ -36,7 +36,8 @@
     "types": "tsc -p tsconfig.types.json && node scripts/generate-cjs-types.mjs",
     "preview": "vite preview",
     "test": "vitest run",
-    "cover": "vitest run --coverage"
+    "cover": "vitest run --coverage",
+    "prepublishOnly": "npm test && npm run build"
   },
   "dependencies": {
     "ask-for-promise": "^3.2.2",
