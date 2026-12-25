@@ -16,6 +16,15 @@ import dim from './dim.js'
 
 
 /**
+ *  Attribute that Solid's server renderer puts on the elements of a component.
+ *  An element that carries it is the component's own root, not a container
+ *  around it. `hydrate` searches only inside the mount target, so such an
+ *  element has to be wrapped first.
+ */
+const HYDRATION_KEY = 'data-hk'
+
+
+/**
  *  Callback that places dim markers into the DOM.
  *  @callback SetCallback
  *  @param {{ start: Text, end: Text }} markers
@@ -110,7 +119,7 @@ function VisualController ( dependencies = {} ) {
             mountTarget.style.display = 'contents'
             markers.end.parentNode.insertBefore ( mountTarget, markers.end )
             useSSR = false
-        } else if ( between.length === 1 && between[0].nodeType === 1 ) {
+        } else if ( between.length === 1 && between[0].nodeType === 1 && !between[0].hasAttribute ( HYDRATION_KEY ) ) {
             mountTarget = /** @type {HTMLElement} */ (between[0])
             useSSR = true
         } else {
