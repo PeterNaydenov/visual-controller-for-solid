@@ -2,12 +2,12 @@
 
 
 
-## 2.0.3 (unreleased)
-- [x] **Fix: hydration of a server-rendered component placed directly between the markers.** The component's root element was treated as its container, so a second copy was rendered inside it. A container element is no longer needed.
-- [x] New tests for rendered output, signal updates and hydration of server-rendered HTML.
+## 2.0.3 (2026-12-25)
+- [x] **Fix: hydration of a server-rendered component placed directly between the markers.** The component's root element was treated as its container, so a second copy was rendered inside it. A container element is no longer needed;
+- [x] New tests for rendered output, signal updates and hydration of server-rendered HTML;
 - [x] Dependency update. Solid-js v1.9.21;
 - [x] Dependency update. Ask-for-promise v3.2.2;
-- [x] The 2.x versions are the release line for Solid 1. Solid 2 is supported by version 3.x, with the same API.
+- [x] The 2.x versions are the release line for Solid 1. Solid 2 is supported by version 3.x, with the same API;
 
 
 
