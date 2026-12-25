@@ -28,7 +28,7 @@
  *  Copying the generated files (instead of hand-writing a second set) keeps
  *  the two declarations from ever drifting apart.
  */
-import { copyFile, readFile, writeFile } from 'node:fs/promises'
+import { copyFileSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -36,12 +36,12 @@ const root = join ( dirname ( fileURLToPath ( import.meta.url ) ), '..' )
 const dist = join ( root, 'dist' )
 
 // The instance types — same content, CommonJS extension.
-await copyFile ( join ( dist, 'main.d.ts' ), join ( dist, 'main.d.cts' ) )
+copyFileSync ( join ( dist, 'main.d.ts' ), join ( dist, 'main.d.cts' ) )
 
 // How does the CommonJS build expose the controller?
-const pkg = JSON.parse ( await readFile ( join ( root, 'package.json' ), 'utf8' ) )
+const pkg = JSON.parse ( readFileSync ( join ( root, 'package.json' ), 'utf8' ) )
 const cjsBundle = pkg.exports[ '.' ].require.default
-const bundle = await readFile ( join ( root, cjsBundle ), 'utf8' )
+const bundle = readFileSync ( join ( root, cjsBundle ), 'utf8' )
 
 const assignsModuleExports = /module\.exports\s*=/.test ( bundle )
 const setsExportsDefault = /exports\.default\s*=/.test ( bundle )
@@ -53,13 +53,13 @@ if ( assignsModuleExports === setsExportsDefault ) {
     )
 }
 
-const indexEsm = await readFile ( join ( dist, 'index.d.ts' ), 'utf8' )
+const indexEsm = readFileSync ( join ( dist, 'index.d.ts' ), 'utf8' )
 
 if ( setsExportsDefault ) {
     // `exports.default = fn` — the module is `{ default: fn }`.
     // Same declaration, but importing its sibling in CommonJS form.
     const indexCjs = indexEsm.replace ( /(['"])\.\/main\.js\1/g, "'./main.d.cts'" )
-    await writeFile ( join ( dist, 'index.d.cts' ), indexCjs )
+    writeFileSync ( join ( dist, 'index.d.cts' ), indexCjs )
 } else {
     // `module.exports = fn` — the module *is* the controller.
     // `export =` is the only accurate way to describe that, and it cannot be
@@ -76,7 +76,7 @@ declare const VisualController: VisualControllerFactory
 
 export = VisualController
 `
-    await writeFile ( join ( dist, 'index.d.cts' ), indexCjs )
+    writeFileSync ( join ( dist, 'index.d.cts' ), indexCjs )
 }
 
 console.log (

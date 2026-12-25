@@ -129,8 +129,21 @@ html.set(({ start, end }, locale) => {
 Mounts a Solid component into a registered region. `data` is passed to the component as `props.data`; shared dependencies are available as `props.dependencies`. The method returns a promise resolving to the object registered with `setupUpdates`, or `false` on error.
 
 ```js
-await html.publish('header', HeaderApp)
-await html.publish('header', HeaderApp, { greeting: 'Hi!' })
+html.publish('header', HeaderApp)
+html.publish('header', HeaderApp, { greeting: 'Hi!' })
+```
+
+To continue when several apps are ready, use [ask-for-promise](https://github.com/PeterNaydenov/ask-for-promise):
+
+```js
+import askForPromise from 'ask-for-promise'
+
+askForPromise.all([
+    html.publish('header', HeaderApp),
+    html.publish('sidebar', SidebarApp)
+]).onComplete(([header, sidebar]) => {
+    // both apps are published
+})
 ```
 
 If the region already contains server-rendered content, `publish` hydrates it. To hydrate several regions, publish them together, without waiting for each one. Solid 2 ends hydration for the whole page soon after the first one, and a region published later is rendered again instead of reusing the server's elements.
